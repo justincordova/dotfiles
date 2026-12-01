@@ -10,14 +10,12 @@ error_symbol = "✗ "
 [username]
 disabled = true
 
-# Always show the machine name -- with three boxes in play, knowing which one a
-# terminal belongs to matters more than the two saved characters.
+# Always show a fixed "@justin" label instead of the machine's hostname.
 [hostname]
 disabled = false
 ssh_only = false
-format = "[@$hostname]($style) "
+format = "[@justin]($style) "
 style = "bold #E59866"   # amber, deliberately unlike the wisteria used locally
-trim_at = "."            # linux-dev2-justin, not the full FQDN
 
 [directory]
 truncation_length = 1
