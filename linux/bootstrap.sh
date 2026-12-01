@@ -298,8 +298,10 @@ if phase link; then
     # absent, stow symlinks the whole directory into the repo and opencode then
     # writes secrets.env, service.json and node_modules inside the checkout.
     mkdir -p "$HOME/.config/opencode"
-    ( cd "$DOTFILES_DIR" && stow -R zsh bash git nvim opencode starship vim shell tmux gh-dash )
-    c_good 'stowed: zsh bash git nvim opencode starship vim shell tmux gh-dash'
+    # Same for lazygit, which writes state.yml next to its config.
+    mkdir -p "$HOME/.config/lazygit"
+    ( cd "$DOTFILES_DIR" && stow -R zsh bash git nvim opencode starship vim shell tmux gh-dash lazygit )
+    c_good 'stowed: zsh bash git nvim opencode starship vim shell tmux gh-dash lazygit'
   fi
 
   # Machine-local git settings. Identity is tracked in git/.gitconfig.

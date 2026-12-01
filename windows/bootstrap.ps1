@@ -410,6 +410,10 @@ if (Phase 'link') {
   # gh-dash reads ~/.config/gh-dash on Windows too.
   Link (Join-Path $DotfilesDir 'gh-dash\.config\gh-dash') (Join-Path $HOME '.config\gh-dash')
 
+  # lazygit on Windows reads %APPDATA%\lazygit. Link only the file: lazygit
+  # writes state.yml beside it, which must not land in the repo.
+  Link (Join-Path $DotfilesDir 'lazygit\.config\lazygit\config.yml') (Join-Path $env:APPDATA 'lazygit\config.yml')
+
   # PowerShell profile - AllHosts so it applies to Terminal, VS Code, and ISE.
   # Documents is often redirected into OneDrive, which mishandles symlinks, so
   # the profile is a one-line loader rather than a link.

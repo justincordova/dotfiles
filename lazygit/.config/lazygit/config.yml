@@ -1,0 +1,8 @@
+# macOS lazygit reads ~/Library/Application Support by default; LG_CONFIG_FILE
+# in ~/.zshenv points it here so every platform uses this file.
+gui:
+  nerdFontsVersion: "3"
+git:
+  pagers:
+    - colorArg: always
+      pager: delta --dark --paging=never
