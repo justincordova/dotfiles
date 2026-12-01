@@ -11,10 +11,18 @@ set -euo pipefail
 PANE_ID="${TMUX_PANE:-}"
 [ -z "$PANE_ID" ] && exit 0
 
+# No dot on the tab you're already looking at: nothing would clear it until you
+# left and came back.
+visible=$(tmux display-message -p -t "$PANE_ID" '#{&&:#{window_active},#{session_attached}}' 2>/dev/null || echo 0)
+
 # Same options the bundled alert script sets, so the bundled clear script
 # still works. One command list, so another pane's clear can't interleave.
-tmux set-option -p -t "$PANE_ID" @opencode-alert-pane 1 \; \
-  set-option -w -t "$PANE_ID" @opencode-alert 1 2>/dev/null || true
+# refresh-client redraws the tab bar now instead of on the next status-interval.
+if [ "$visible" != "1" ]; then
+  tmux set-option -p -t "$PANE_ID" @opencode-alert-pane 1 \; \
+    set-option -w -t "$PANE_ID" @opencode-alert 1 \; \
+    refresh-client -S 2>/dev/null || true
+fi
 
 [ "$(uname)" = "Darwin" ] || exit 0
 
