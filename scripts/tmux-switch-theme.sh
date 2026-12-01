@@ -55,8 +55,9 @@ case "$THEME" in
 esac
 
 echo "set -g @catppuccin_window_status_style 'basic'" >> "$THEME_FILE"
-echo "set -g @catppuccin_window_current_text ' #{window_name}'" >> "$THEME_FILE"
-echo "set -g @catppuccin_window_text ' #{window_name}'" >> "$THEME_FILE"
+# The dot marks a window whose OpenCode needs you (set by opencode-tmux-alert)
+echo "set -g @catppuccin_window_current_text ' #{?@opencode-alert,● ,}#{window_name}'" >> "$THEME_FILE"
+echo "set -g @catppuccin_window_text ' #{?@opencode-alert,● ,}#{window_name}'" >> "$THEME_FILE"
 echo "set -g @catppuccin_window_current_number_color \"#{ @thm_mauve}\"" >> "$THEME_FILE"
 echo "set -g @catppuccin_window_number_color \"#{?window_zoomed_flag,#{ @thm_yellow},#{ @thm_overlay_2}}\"" >> "$THEME_FILE"
 

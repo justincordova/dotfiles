@@ -14,5 +14,13 @@
   "tabs": {
     "mode": "off"
   },
-  "animations": true
+  "animations": true,
+  "plugins": [
+    {
+      "package": "opencode-tmux-alert@2.1.0",
+      "options": {
+        "alertScript": "~/dotfiles/scripts/opencode-alert.sh"
+      }
+    }
+  ]
 }
