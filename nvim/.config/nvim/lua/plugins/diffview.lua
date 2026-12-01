@@ -1,6 +1,6 @@
 -- [[ Diff View ]]
 return {
-  'sindrets/diffview.nvim',
+  'dlyongemallo/diffview-plus.nvim',
   cmd = { 'DiffviewOpen', 'DiffviewClose', 'DiffviewFileHistory' },
   keys = {
     { '<leader>gd', '<cmd>DiffviewOpen<cr>', desc = 'Diff view' },

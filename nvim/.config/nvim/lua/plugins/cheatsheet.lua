@@ -309,7 +309,7 @@ local lines = {
   "  v      <D-c>            Copy to clipboard",
   "  n      u / <C-r>        Undo/redo (with highlight)",
   "  n      <leader>y        Copy file to clipboard",
-  "  n      <leader>uu       Toggle undotree",
+  "  n      <leader>uu       Toggle undotree (built-in)",
   "  n      <leader>?        This cheatsheet",
   "",
   "──────────────────────────────────────────────────",

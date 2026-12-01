@@ -99,6 +99,10 @@ vim.keymap.set("n", "<leader>un", "<cmd>set number!<cr>", { desc = "Toggle line 
 vim.keymap.set("n", "<leader>ur", "<cmd>set relativenumber!<cr>", { desc = "Toggle relative numbers" })
 vim.keymap.set("n", "<leader>uw", "<cmd>set wrap!<cr>", { desc = "Toggle word wrap" })
 vim.keymap.set("n", "<leader>us", "<cmd>set spell!<cr>", { desc = "Toggle spell check" })
+vim.keymap.set("n", "<leader>uu", function()
+  vim.cmd.packadd("nvim.undotree")
+  vim.cmd.Undotree()
+end, { desc = "Toggle undotree" })
 
 -- Quick Actions
 vim.keymap.set("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
@@ -167,4 +171,4 @@ vim.keymap.set("n", "<leader>so", scratch.open, { desc = "Open scratch" })
 vim.keymap.set("n", "<leader>se", scratch.export, { desc = "Export scratch" })
 vim.keymap.set("n", "<leader>ss", scratch.search_fleeting, { desc = "Search fleeting notes" })
 -- Note: Plugin-specific keymaps will be defined in their respective plugin config files
--- This includes: telescope, neo-tree, gitsigns, LSP, trouble, undotree, etc.
+-- This includes: telescope, neo-tree, gitsigns, LSP, trouble, etc.

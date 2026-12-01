@@ -36,7 +36,6 @@ return {
     },
     sidebar_filetypes = {
       ['neo-tree'] = {event = 'BufWipeout', text = 'File Explorer', align = 'left'},
-      undotree = {text = 'undotree', align = 'right'},
     },
     maximum_length = 30,
     maximum_padding = 1,
