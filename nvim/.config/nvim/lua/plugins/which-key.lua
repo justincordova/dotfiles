@@ -120,9 +120,9 @@ return {
       { 'zm', desc = 'Fold more' },
       { 'zp', desc = 'Peek fold' },
       -- Wrapping keybindings (from wrapping.nvim plugin)
-      { '[ou', desc = 'Soft wrap mode', icon = '󰗘 ' },
-      { ']ou', desc = 'Hard wrap mode', icon = '󰙘 ' },
-      { 'you', desc = 'Toggle wrap mode', icon = '󰘚 ' },
+      { '[ow', desc = 'Soft wrap mode', icon = '󰗘 ' },
+      { ']ow', desc = 'Hard wrap mode', icon = '󰙘 ' },
+      { 'yow', desc = 'Toggle wrap mode', icon = '󰘚 ' },
       -- UI toggles
       { '<leader>ua', desc = 'Toggle auto-save' },
       { '<leader>ud', desc = 'Dismiss all notifications' },
