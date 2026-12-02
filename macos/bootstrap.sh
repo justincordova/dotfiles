@@ -113,7 +113,7 @@ else
   exit 1
 fi
 
-mkdir -p "$HOME/.local/bin"
+run mkdir -p "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 
 # ------------------------------------------------------------------- packages --
@@ -207,6 +207,35 @@ if phase link; then
     FAILED+=("stow (run the packages phase first)"); c_err 'stow not installed'
   fi
 
+  # oh-my-zsh plus the two plugins ~/.zshrc expects; without them zsh errors
+  # on every start. Runs after stow on purpose: with no ~/.zshrc present the
+  # installer writes its own template, which KEEP_ZSHRC does not prevent.
+  if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    run sh -c 'RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"' \
+      && c_good 'oh-my-zsh' || FAILED+=("oh-my-zsh")
+    # If it replaced the stowed symlink anyway, put ours back.
+    if [ -z "${DRY_RUN:-}" ] && [ -f "$HOME/.zshrc" ] && [ ! -L "$HOME/.zshrc" ]; then
+      c_warn 'oh-my-zsh replaced ~/.zshrc -- restoring the stowed one'
+      mv "$HOME/.zshrc" "$HOME/.zshrc.oh-my-zsh-template"
+      ( cd "$DOTFILES_DIR" && stow -R zsh ) || FAILED+=("stow zsh")
+    fi
+  else
+    c_info 'oh-my-zsh (already installed)'
+  fi
+  zsh_custom="$HOME/.oh-my-zsh/custom"
+  for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+    if [ ! -d "$zsh_custom/plugins/$plugin" ]; then
+      run git clone -q "https://github.com/zsh-users/$plugin" "$zsh_custom/plugins/$plugin" \
+        && c_good "$plugin" || FAILED+=("$plugin")
+    fi
+  done
+
+  # gh-dash (the `ghd` alias). `gh extension install` works before
+  # `gh auth login`, but `gh extension list` doesn't, so check the directory.
+  if have gh && [ ! -d "${XDG_DATA_HOME:-$HOME/.local/share}/gh/extensions/gh-dash" ]; then
+    run gh extension install dlvhdr/gh-dash && c_good 'gh-dash' || FAILED+=("gh-dash")
+  fi
+
   # Machine-local git settings. Identity is tracked in git/.gitconfig.
   if [ ! -f "$HOME/.gitconfig.local" ]; then
     if [ -n "${DRY_RUN:-}" ]; then
@@ -260,6 +289,8 @@ if phase node; then
       set -u
       FAILED+=("nvm install --lts")
     fi
+  elif [ -n "${DRY_RUN:-}" ]; then
+    c_info 'DRY: nvm install --lts'
   else
     FAILED+=("nvm"); c_err 'nvm not loaded -- open a new shell and re-run: ./bootstrap.sh node'
   fi
@@ -271,7 +302,9 @@ if phase node; then
       && c_good 'bun' || FAILED+=("bun")
   fi
 
-  if have npm; then
+  if have pnpm; then
+    c_info 'pnpm (already installed)'
+  elif have npm; then
     run npm install -g pnpm || FAILED+=("npm: pnpm")
   else
     c_warn 'npm unavailable -- skipping global installs'
@@ -293,6 +326,10 @@ fi
 
 if phase nvim; then
   c_head 'Neovim'
+
+  # Mason builds some tools with npm (prettierd, sql-formatter); when this phase
+  # runs alone, node is not on PATH yet.
+  load_nvm
 
   if have nvim && [ -z "${DRY_RUN:-}" ]; then
     # Lazy! restore can rewrite lazy-lock.json; keep the tracked file clean if
@@ -338,7 +375,7 @@ if phase agents; then
 
   load_nvm
   plugins_dir="$DOTFILES_DIR/opencode/.config/opencode/v2-plugins"
-  if have npm; then
+  if have npm || [ -n "${DRY_RUN:-}" ]; then
     run bash -c "cd '$plugins_dir' && npm ci --ignore-scripts --no-audit --no-fund" \
       && c_good 'opencode v2-plugins deps' || FAILED+=("v2-plugins npm ci")
   else
