@@ -44,9 +44,11 @@ explicitly.
 ## Setup (macOS)
 
 On a new Mac, run the bootstrap. It installs everything and does the stow
-step below. See [`macos/README.md`](macos/README.md).
+step below. [`macos/README.md`](macos/README.md) has the prerequisites (an SSH
+key on GitHub, the Xcode Command Line Tools).
 
 ```sh
+git clone git@github.com:justincordova/dotfiles.git ~/dotfiles
 cd ~/dotfiles/macos && ./bootstrap.sh
 ```
 

@@ -311,7 +311,7 @@ if phase node; then
   fi
 
   # agent-browser drives a real Chrome; fetch it once.
-  if have agent-browser; then
+  if have agent-browser && [ -z "$(ls -A "$HOME/.agent-browser/browsers" 2>/dev/null)" ]; then
     run agent-browser install || FAILED+=("agent-browser install")
   fi
 
