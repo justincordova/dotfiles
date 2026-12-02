@@ -42,9 +42,9 @@ is missing.
 | --- | --- |
 | *(preflight)* | Always runs. Installs Homebrew, which also installs the Command Line Tools. |
 | `packages` | `brew bundle` with [`Brewfile`](Brewfile): CLI tools, languages, apps, fonts, App Store apps. `INSTALL_XCODE=1` adds Xcode (~15 GB). |
-| `link` | Clones the `agents` repo, stows every package, writes `~/.gitconfig.local`, installs tmux plugins. |
+| `link` | Clones the `agents` repo, stows every package (including `ghostty`), writes `~/.gitconfig.local`, installs tmux plugins. |
 | `node` | nvm + Node LTS, bun, pnpm, agent-browser's Chrome, Claude Code. |
-| `nvim` | Restores plugins from `lazy-lock.json`. |
+| `nvim` | Restores plugins from `lazy-lock.json`, installs the Mason formatters and linters, and `goimports`. |
 | `agents` | Runs `agents/install.sh`, installs the OpenCode v2-plugin dependencies, seeds `secrets.env`. |
 
 ```sh

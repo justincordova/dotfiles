@@ -123,8 +123,9 @@ if phase packages; then
 
   if [ -n "${DRY_RUN:-}" ]; then
     c_info "DRY: brew bundle --file $BREWFILE"
-    have brew && brew bundle check --file "$BREWFILE" --verbose 2>/dev/null \
-      | sed 's/^/    /' >&2 || true
+    # brew bundle check reports on stderr; show only the "needs install" lines.
+    have brew && brew bundle check --file "$BREWFILE" --verbose 2>&1 \
+      | grep '^→' | sed 's/^/    /' >&2 || true
   else
     # Homebrew refuses formulae from third-party taps until they are trusted.
     # Read them from the Brewfile (brew "owner/tap/formula") so the two can't
@@ -171,13 +172,14 @@ if phase link; then
 
   # Stow is all-or-nothing: one pre-existing real file aborts every package.
   # macOS ships none of these, but apps launched before bootstrap may create
-  # some (opencode, lazygit, gh-dash). Move any real file aside first.
+  # some (opencode, lazygit, gh-dash, ghostty). Move any real file aside first.
   STOW_TARGETS=(
     "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.zshenv" "$HOME/.vimrc"
     "$HOME/.gitconfig" "$HOME/.gitignore_global" "$HOME/.shell_aliases"
     "$HOME/.config/starship.toml" "$HOME/.config/nvim"
     "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/tui.json"
     "$HOME/.config/opencode/cli.json" "$HOME/.config/lazygit/config.yml"
+    "$HOME/.config/ghostty/config" "$HOME/.config/ghostty/themes"
     "$HOME/.tmux.conf" "$HOME/.tmux.theme.conf" "$HOME/.config/gh-dash/config.yml"
   )
   for t in "${STOW_TARGETS[@]}"; do
@@ -188,16 +190,19 @@ if phase link; then
     fi
   done
 
-  packages=(zsh bash git nvim opencode starship vim shell tmux gh-dash lazygit)
+  packages=(zsh bash git nvim opencode starship vim shell tmux gh-dash lazygit ghostty)
   if [ -n "${DRY_RUN:-}" ]; then
     c_info "DRY: stow -R ${packages[*]}"
   elif have stow; then
     # Pre-create these so stow links their files one by one. Left absent, stow
     # symlinks the whole directory into the repo, and opencode (secrets.env,
     # node_modules) and lazygit (state.yml) then write inside the checkout.
-    mkdir -p "$HOME/.config/opencode" "$HOME/.config/lazygit"
-    ( cd "$DOTFILES_DIR" && stow -R "${packages[@]}" )
-    c_good "stowed: ${packages[*]}"
+    mkdir -p "$HOME/.config/opencode" "$HOME/.config/lazygit" "$HOME/.config/ghostty"
+    if ( cd "$DOTFILES_DIR" && stow -R "${packages[@]}" ); then
+      c_good "stowed: ${packages[*]}"
+    else
+      FAILED+=("stow (a file in the way? see the stow error above)")
+    fi
   else
     FAILED+=("stow (run the packages phase first)"); c_err 'stow not installed'
   fi
@@ -240,28 +245,33 @@ if phase node; then
   # PROFILE=/dev/null: the installer would append to the stowed ~/.zshrc,
   # which already loads ~/.nvm/nvm.sh.
   if [ ! -d "$HOME/.nvm" ]; then
-    run bash -c 'curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | PROFILE=/dev/null bash'
+    run bash -c 'curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | PROFILE=/dev/null bash' \
+      || FAILED+=("nvm installer")
   fi
   load_nvm
 
   if type nvm >/dev/null 2>&1; then
     # nvm references unset variables, so it can't run under set -u.
     set +u
-    run nvm install --lts
-    run nvm alias default 'lts/*'
-    set -u
-    c_good "node $(node --version 2>/dev/null || echo '?')"
+    if run nvm install --lts && run nvm alias default 'lts/*'; then
+      set -u
+      c_good "node $(node --version 2>/dev/null || echo '?')"
+    else
+      set -u
+      FAILED+=("nvm install --lts")
+    fi
   else
     FAILED+=("nvm"); c_err 'nvm not loaded -- open a new shell and re-run: ./bootstrap.sh node'
   fi
 
   # SHELL=/bin/sh stops the bun installer editing the stowed ~/.zshrc, which
   # already puts ~/.bun/bin on PATH.
-  have bun || [ -x "$HOME/.bun/bin/bun" ] || \
-    { run bash -c 'curl -fsSL https://bun.sh/install | SHELL=/bin/sh bash'; c_good 'bun'; }
+  if ! have bun && [ ! -x "$HOME/.bun/bin/bun" ]; then
+    run bash -c 'curl -fsSL https://bun.sh/install | SHELL=/bin/sh bash' \
+      && c_good 'bun' || FAILED+=("bun")
+  fi
 
   if have npm; then
-    c_info 'npm install -g pnpm'
     run npm install -g pnpm || FAILED+=("npm: pnpm")
   else
     c_warn 'npm unavailable -- skipping global installs'
@@ -273,8 +283,10 @@ if phase node; then
   fi
 
   # The native installer auto-updates, unlike the Homebrew cask.
-  have claude || [ -x "$HOME/.local/bin/claude" ] || \
-    { run bash -c 'curl -fsSL https://claude.ai/install.sh | bash'; c_good 'claude'; }
+  if ! have claude && [ ! -x "$HOME/.local/bin/claude" ]; then
+    run bash -c 'curl -fsSL https://claude.ai/install.sh | bash' \
+      && c_good 'claude' || FAILED+=("claude")
+  fi
 fi
 
 # ----------------------------------------------------------------------- nvim --
@@ -291,8 +303,23 @@ if phase nvim; then
     nvim --headless '+Lazy! restore' +qa >/dev/null 2>&1 || true
     [ "$lock_clean" = 1 ] && git -C "$DOTFILES_DIR" checkout -q -- "$lock"
     c_good 'plugins restored from lazy-lock.json'
+
+    # LSP servers install themselves on first open; formatters and linters don't.
+    if nvim --headless '+Lazy! load mason.nvim' \
+        "+luafile $DOTFILES_DIR/scripts/mason-install-tools.lua" +qa; then
+      c_good 'mason formatters and linters'
+    else
+      FAILED+=("mason tools (re-run: ./bootstrap.sh nvim)")
+    fi
+
+    # conform.nvim formats Go with goimports, which Mason doesn't package.
+    if ! have goimports && [ ! -x "$HOME/go/bin/goimports" ]; then
+      go install golang.org/x/tools/cmd/goimports@latest \
+        && c_good 'goimports' || FAILED+=("goimports")
+    fi
   elif [ -n "${DRY_RUN:-}" ]; then
     c_info "DRY: nvim --headless '+Lazy! restore' +qa"
+    c_info "DRY: install mason formatters and linters, goimports"
   else
     FAILED+=("neovim (run the packages phase first)"); c_err 'nvim not installed'
   fi
@@ -304,7 +331,7 @@ if phase agents; then
   c_head 'Agent config (Claude Code + OpenCode)'
 
   if [ -x "$AGENT_DIR/install.sh" ]; then
-    run "$AGENT_DIR/install.sh"
+    run "$AGENT_DIR/install.sh" || FAILED+=("$AGENT_DIR/install.sh")
   else
     c_warn "not found: $AGENT_DIR/install.sh"
   fi
@@ -357,7 +384,6 @@ Next:
   4. gh auth login
   5. claude   -> /login
   6. opencode -> /connect  (Anthropic, Google), /mcps for supabase + atlassian
-  7. Sign in to the apps, and install the few with no cask by hand
-     (see macos/README.md)
+  7. Sign in to the apps (see macos/README.md)
 
 EOF

@@ -1,6 +1,7 @@
 # Installed by `./bootstrap.sh packages` (brew bundle). Curated by hand: add
 # what you want on every Mac and run `brewcheck` to see what has drifted.
 
+tap "justincordova/dotcor"
 tap "stripe/stripe-cli"
 tap "supabase/tap"
 
@@ -42,6 +43,7 @@ brew "csvkit"
 brew "qsv"
 brew "sevenzip"
 brew "mas" # App Store installs below
+brew "justincordova/dotcor/dotcor"
 
 # --- Languages and runtimes ---------------------------------------------------
 # Node comes from nvm, which the node phase installs the same way as on Linux:
@@ -49,6 +51,7 @@ brew "mas" # App Store installs below
 brew "go"
 brew "python@3.13"
 brew "pipx"
+brew "uv"
 brew "pyenv"
 brew "composer"
 brew "cocoapods"
@@ -85,6 +88,7 @@ brew "figlet"
 brew "nbsdgames"
 
 # --- Fonts --------------------------------------------------------------------
+cask "font-geist-mono-nerd-font" # Ghostty
 cask "font-jetbrains-mono-nerd-font"
 cask "font-symbols-only-nerd-font"
 
