@@ -2,7 +2,9 @@
 
 Personal dotfiles for macOS, Windows, and Linux.
 
-- **macOS** — [GNU Stow](https://www.gnu.org/software/stow/) symlinks each package into `$HOME`.
+- **macOS** — [`macos/bootstrap.sh`](macos/README.md) provisions a new Mac (Homebrew
+  + [`Brewfile`](macos/Brewfile)) and [GNU Stow](https://www.gnu.org/software/stow/)
+  symlinks each package into `$HOME`.
 - **Windows** — [`windows/bootstrap.ps1`](windows/README.md) provisions the machine
   (winget + upstream installers) and symlinks the shared configs (`nvim/`, `starship/`,
   `git/`, `opencode/`, `gh-dash/`) into their Windows locations.
@@ -32,13 +34,22 @@ Stowing a package symlinks its contents into the right place.
 | `zsh/`      | `~/.zshrc`, `~/.zshenv`      | Primary shell (Starship prompt)        |
 | `shell/`    | `~/.shell_aliases`           | Aliases shared by bash + zsh           |
 
-`scripts/`, `windows/`, and `linux/` are **not** Stow packages. `scripts/` is
-invoked by absolute path at runtime; the other two hold per-platform bootstrap
+`scripts/`, `windows/`, `linux/`, and `macos/` are **not** Stow packages. `scripts/` is
+invoked by absolute path at runtime; the others hold per-platform bootstrap
 scripts. Do not run `stow */` — it selects every directory regardless of
 `.stow-local-ignore`, which only filters *within* a package. Name the packages
 explicitly.
 
 ## Setup (macOS)
+
+On a new Mac, run the bootstrap. It installs everything and does the stow
+step below. See [`macos/README.md`](macos/README.md).
+
+```sh
+cd ~/dotfiles/macos && ./bootstrap.sh
+```
+
+To only link the dotfiles on a Mac that already has the tools:
 
 ```sh
 git clone git@github.com:justincordova/dotfiles.git ~/dotfiles

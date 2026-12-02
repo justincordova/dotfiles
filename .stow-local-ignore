@@ -1,6 +1,7 @@
 ^scripts$
 ^windows$
 ^linux$
+^macos$
 README.*
 \.git.*
 \.gitignore$

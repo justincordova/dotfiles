@@ -1,0 +1,125 @@
+# Installed by `./bootstrap.sh packages` (brew bundle). Curated by hand: add
+# what you want on every Mac and run `brewcheck` to see what has drifted.
+
+tap "stripe/stripe-cli"
+tap "supabase/tap"
+
+# --- CLI dev tools ------------------------------------------------------------
+brew "neovim"
+brew "tmux"
+brew "lazygit"
+brew "lazydocker"
+brew "gh"
+brew "git-lfs"
+brew "git-delta"
+brew "diffnav"
+brew "starship"
+brew "zinit"
+brew "zoxide"
+brew "fzf"
+brew "fd"
+brew "ripgrep"
+brew "bat"
+brew "eza"
+brew "jq"
+brew "just"
+brew "tree"
+brew "watch"
+brew "shellcheck"
+brew "stow"
+brew "tree-sitter-cli" # nvim-treesitter (main branch) compiles parsers with it
+brew "rtk"
+brew "coreutils"
+brew "tokei"
+brew "cmake"
+brew "llvm"
+brew "luarocks"
+brew "fastfetch"
+brew "mermaid-cli" # snacks.nvim diagram rendering
+brew "tectonic"    # snacks.nvim LaTeX rendering
+brew "pandoc"
+brew "csvkit"
+brew "qsv"
+brew "sevenzip"
+brew "mas" # App Store installs below
+
+# --- Languages and runtimes ---------------------------------------------------
+# Node comes from nvm, which the node phase installs the same way as on Linux:
+# ~/.zshrc loads ~/.nvm/nvm.sh, which Homebrew's nvm does not provide.
+brew "go"
+brew "python@3.13"
+brew "pipx"
+brew "pyenv"
+brew "composer"
+brew "cocoapods"
+cask "temurin"    # JDK 21+ for jdtls; registers with /usr/libexec/java_home
+cask "dotnet-sdk" # OmniSharp needs a .NET runtime; the SDK brings one
+
+# --- Cloud, databases, AI -----------------------------------------------------
+brew "awscli"
+brew "cloudflared"
+brew "supabase/tap/supabase"
+brew "stripe/stripe-cli/stripe"
+brew "mysql"
+brew "redis"
+brew "ollama"
+brew "gemini-cli"
+brew "opencode"      # OpenCode 2; Linux gets it from npm (@opencode/cli)
+brew "agent-browser" # the node phase fetches its Chrome
+
+# --- Media helpers (snacks.nvim previews, conversions) -----------------------
+brew "ffmpeg"
+brew "imagemagick"
+brew "ghostscript"
+brew "poppler"
+brew "resvg"
+brew "sox"
+brew "silicon"
+
+# --- Fun (the `idlem` shell function uses these) ------------------------------
+brew "asciiquarium"
+brew "cbonsai"
+brew "pipes-sh"
+brew "tty-clock"
+brew "figlet"
+brew "nbsdgames"
+
+# --- Fonts --------------------------------------------------------------------
+cask "font-jetbrains-mono-nerd-font"
+cask "font-symbols-only-nerd-font"
+
+# --- Dev apps -----------------------------------------------------------------
+cask "ghostty"
+cask "orbstack"
+cask "visual-studio-code"
+cask "grok-build-app" # Cursor (renamed cask)
+cask "datagrip"
+cask "intellij-idea"
+cask "postman"
+cask "fork"
+cask "mongodb-compass"
+cask "claude"
+cask "google-chrome"
+cask "google-chrome@dev"
+
+# --- Daily apps ---------------------------------------------------------------
+cask "raycast"
+cask "obsidian"
+cask "slack"
+cask "discord"
+cask "zoom"
+cask "microsoft-teams"
+cask "spotify"
+cask "tailscale-app"
+cask "protonvpn"
+cask "alt-tab"
+cask "stats"
+cask "shottr"
+cask "vlc"
+cask "betterdisplay"
+cask "granola"
+
+# --- App Store (needs an App Store sign-in) -----------------------------------
+# Xcode (~15 GB) is opt-in: INSTALL_XCODE=1 ./bootstrap.sh packages
+mas "Goodnotes", id: 1444383602
+mas "Amphetamine", id: 937984704

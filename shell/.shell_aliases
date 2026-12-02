@@ -3,5 +3,9 @@
 # Sourced from ~/.bashrc and ~/.zshrc.
 
 case "$(uname -s)" in
-  Darwin) alias icloud="cd ~/Library/Mobile\ Documents/com~apple~CloudDocs/" ;;
+  Darwin)
+    alias icloud="cd ~/Library/Mobile\ Documents/com~apple~CloudDocs/"
+    # Brewfile drift: entries missing here, then installed but unlisted. Read-only.
+    alias brewcheck='brew bundle check --file ~/dotfiles/macos/Brewfile --verbose; echo; brew bundle cleanup --file ~/dotfiles/macos/Brewfile'
+    ;;
 esac
