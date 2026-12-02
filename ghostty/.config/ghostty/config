@@ -1,0 +1,18 @@
+theme = jellybeans-default.conf
+title = justin@rens
+
+font-family = "Geist Mono Nerd Font"
+font-size = 12
+
+background-opacity = 1
+background-blur-radius = 20
+mouse-hide-while-typing = true
+
+# Keybinds
+keybind = shift+enter=text:\033\r
+
+# Disable default splits
+keybind = cmd+d=ignore
+keybind = cmd+shift+d=ignore
+keybind = cmd+enter=ignore
+keybind = cmd+shift+enter=ignore

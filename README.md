@@ -30,6 +30,7 @@ Stowing a package symlinks its contents into the right place.
 | `tmux/`     | `~/.tmux.conf`, theme        | TPM + theme switcher                   |
 | `gh-dash/`  | `~/.config/gh-dash/`         | `gh dash` (`ghd`) sections + diffnav   |
 | `lazygit/`  | `~/.config/lazygit/`         | delta diffs; `LG_CONFIG_FILE` on macOS |
+| `ghostty/`  | `~/.config/ghostty/`         | Terminal config + themes (macOS only)  |
 | `vim/`      | `~/.vimrc`                   | Minimal Vim fallback                   |
 | `zsh/`      | `~/.zshrc`, `~/.zshenv`      | Primary shell (Starship prompt)        |
 | `shell/`    | `~/.shell_aliases`           | Aliases shared by bash + zsh           |
@@ -54,8 +55,8 @@ To only link the dotfiles on a Mac that already has the tools:
 ```sh
 git clone git@github.com:justincordova/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-mkdir -p ~/.config/lazygit   # so stow links only config.yml, not the whole directory
-stow zsh bash git nvim opencode starship tmux vim shell gh-dash lazygit
+mkdir -p ~/.config/lazygit ~/.config/ghostty   # so stow links files, not whole directories
+stow zsh bash git nvim opencode starship tmux vim shell gh-dash lazygit ghostty
 ```
 
 To remove a package's symlinks: `stow -D <package>`.
