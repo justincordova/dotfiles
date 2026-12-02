@@ -47,6 +47,16 @@ phase() {
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# True when a path resolves inside the dotfiles checkout. Stow folds a whole
+# directory into one symlink when it can (~/.config/gh-dash -> the repo), so a
+# file under it looks like a real file but is the tracked one.
+in_dotfiles() {
+  local dir
+  dir=$(cd "$(dirname "$1")" 2>/dev/null && pwd -P) || return 1
+  case "$dir/" in "$(cd "$DOTFILES_DIR" && pwd -P)/"*) return 0 ;; esac
+  return 1
+}
+
 run() {
   if [ -n "${DRY_RUN:-}" ]; then
     c_info "DRY: $*"
@@ -287,7 +297,7 @@ if phase link; then
   )
   for t in "${STOW_TARGETS[@]}"; do
     # -e and not -L: a real file/dir, not a symlink we own.
-    if [ -e "$t" ] && [ ! -L "$t" ]; then
+    if [ -e "$t" ] && [ ! -L "$t" ] && ! in_dotfiles "$t"; then
       run mv "$t" "$t.pre-stow"
       [ -z "${DRY_RUN:-}" ] && c_warn "moved $t -> $t.pre-stow"
     fi
