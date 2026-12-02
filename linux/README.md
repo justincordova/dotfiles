@@ -16,7 +16,7 @@ GitHub releases, nvm, Go, rustup, npm, stow, the OpenCode setup — is identical
 
 `bootstrap.sh` is the Linux counterpart to `windows/bootstrap.ps1`.
 Unlike Windows, the shared Stow packages (`zsh`, `nvim`, `starship`, `git`,
-`shell`, `opencode`, `tmux`, `gh-dash`) apply directly — Stow works here.
+`shell`, `opencode`, `tmux`, `gh-dash`, `lazygit`) apply directly — Stow works here.
 
 ## Prerequisites
 

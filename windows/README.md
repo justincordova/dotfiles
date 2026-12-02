@@ -16,6 +16,7 @@ Native Windows + PowerShell 7. No WSL, no Stow.
 | `~/.config/starship.toml`      | same path, via `$env:STARSHIP_CONFIG`           |
 | `~/.config/opencode`           | same path (`C:\Users\you\.config\opencode`)     |
 | `~/.config/gh-dash`            | same path                                       |
+| `~/.config/lazygit/config.yml` | `%APPDATA%\lazygit\config.yml`                  |
 | Ghostty                        | Windows Terminal                                |
 | tmux                           | *(none — no native build; use Terminal tabs/panes)* |
 | oh-my-zsh `z`                  | zoxide                                          |

@@ -7,7 +7,7 @@ Personal dotfiles for macOS, Windows, and Linux.
   symlinks each package into `$HOME`.
 - **Windows** — [`windows/bootstrap.ps1`](windows/README.md) provisions the machine
   (winget + upstream installers) and symlinks the shared configs (`nvim/`, `starship/`,
-  `git/`, `opencode/`, `gh-dash/`) into their Windows locations.
+  `git/`, `opencode/`, `gh-dash/`, `lazygit/`) into their Windows locations.
 - **Linux** — [`linux/bootstrap.sh`](linux/README.md) provisions an Ubuntu, Debian
   or Fedora box (apt/dnf + upstream installers) and stows the same packages macOS uses.
 
