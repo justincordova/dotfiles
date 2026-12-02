@@ -37,7 +37,8 @@ plugins=(git bashmarks)
 # fi
 
 # Load Oh My Bash
-source "$OSH/oh-my-bash.sh"
+# Not installed by the bootstraps; skip it rather than error on every start.
+[ -f "$OSH/oh-my-bash.sh" ] && source "$OSH/oh-my-bash.sh"
 
 ############################################
 # 🚀 Prompt (Starship)

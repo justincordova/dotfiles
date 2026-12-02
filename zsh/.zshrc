@@ -111,7 +111,7 @@ idlem() {
   echo "1) Asciiquarium\n2) Pipes\n3) Cbonsai\n4) TTY Clock\n> "
   read -k 1 opt; echo ""
   case $opt in
-    1) asciiquarium ;; 2) pipe.sh ;; 3) cbonsai ;; 4) tty-clock -s -c -C 5 -t ;; *) echo "Invalid option." ;;
+    1) asciiquarium ;; 2) pipes.sh ;; 3) cbonsai ;; 4) tty-clock -s -c -C 5 -t ;; *) echo "Invalid option." ;;
   esac
 }
 
