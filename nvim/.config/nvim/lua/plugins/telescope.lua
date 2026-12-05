@@ -23,6 +23,42 @@ return {
     keys = {
       { '<leader><space>', function() require('telescope.builtin').find_files() end, desc = 'Find Files' },
       { '<leader>ff', function() require('telescope.builtin').find_files() end, desc = 'Find Files' },
+      {
+        '<leader>i',
+        function()
+          local sorter = require('telescope.config').values.file_sorter {}
+          local fuzzy_score = sorter.scoring_function
+          sorter.scoring_function = function(self, prompt, line, ...)
+            local score = fuzzy_score(self, prompt, line, ...)
+            if score < 0 or prompt == '' then return score end
+            local name = line:match '[^/]*$':lower()
+            local query = prompt:lower()
+            if name == query then return 1e-6 + #line * 1e-9 end
+            if vim.startswith(name, query) then return 1e-4 + #line * 1e-7 end
+            return score
+          end
+
+          require('telescope.builtin').find_files {
+            sorter = sorter,
+            prompt_title = 'Ignored: .env* / *.md',
+            find_command = {
+              'rg', '--files', '--hidden', '--no-ignore',
+              '-g', '.env*',
+              '-g', '*.md',
+              '-g', '!.git',
+              '-g', '!node_modules',
+              '-g', '!.venv',
+              '-g', '!venv',
+              '-g', '!__pycache__',
+              '-g', '!.next',
+              '-g', '!dist',
+              '-g', '!build',
+              '-g', '!target',
+            },
+          }
+        end,
+        desc = 'Find .env / .md (incl. ignored)',
+      },
       { '<leader>fg', function() require('telescope.builtin').live_grep() end, desc = 'Live Grep' },
       { '<leader>fb', function() require('telescope.builtin').buffers() end, desc = 'Find Buffers' },
       { '<leader>fr', function() require('telescope.builtin').oldfiles() end, desc = 'Recent Files' },

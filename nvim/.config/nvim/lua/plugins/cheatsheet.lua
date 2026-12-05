@@ -21,6 +21,7 @@ local lines = {
   "Telescope",
   "  n      <leader><space>  Find files",
   "  n      <leader>ff       Find files",
+  "  n      <leader>i        Find .env / .md files (incl. ignored)",
   "  n      <leader>fg       Live grep",
   "  n      <leader>fb       Find buffers",
   "  n      <leader>fr       Recent files",
